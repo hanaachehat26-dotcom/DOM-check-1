@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panier d'Épicerie</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET ET BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* ===== CONTENEUR PRINCIPAL ===== */
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+        
+        /* ===== EN-TÊTE ===== */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        /* ===== LISTE DES ARTICLES ===== */
+        .items-list {
+            padding: 30px;
+        }
+        
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px dashed #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        
+        .item:hover {
+            background: #f9f9f9;
+            transform: translateY(-3px);
+        }
+        
+        /* ===== COLONNES DE L'ARTICLE ===== */
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-right: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .item-name {
+            flex: 1;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .item-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #6a11cb;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        /* ===== CONTROLEUR DE QUANTITÉ ===== */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            background: #f0f0f0;
+            border-radius: 25px;
+            padding: 5px 15px;
+            margin: 0 20px;
+        }
+        
+        .quantity-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6a11cb;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .quantity-btn:hover {
+            background: #6a11cb;
+            color: white;
+            border-radius: 50%;
+        }
+        
+        .quantity {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0 15px;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        /* ===== BOUTONS COEUR ET SUPPRIMER ===== */
+        .item-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .like-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #ccc;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .like-btn.active {
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        
+        .like-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #ff6b6b;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 107, 107, 0.1);
+            transform: scale(1.1);
+        }
+        
+        /* ===== BOUTON AJOUTER ARTICLE ===== */
+        .add-item-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .add-item-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .add-item-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        /* ===== TOTAL ===== */
+        .total-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .total-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        #totalPrice {
+            font-size: 3rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .item {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .item-name, .item-price, .quantity-control, .item-actions {
+                flex-basis: 100%;
+                justify-content: center;
+                margin: 10px 0;
+                text-align: center;
+            }
+            
+            .quantity-control {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Conteneur principal -->
+    <div class="container">
+        <!-- En-tête -->
+        <header>
+            <h1><i class="fas fa-shopping-cart"></i> Mon Panier d'Épicerie</h1>
+            <p>Ajustez, supprimez ou mettez en favoris vos articles</p>
+        </header>
+        
+        <!-- Liste des articles -->
+        <div class="items-list" id="itemsList">
+            <!-- Article 1 -->
+            <div class="item">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Pommes">
+                </div>
+                <div class="item-name">Pommes Fraîches</div>
+                <div class="item-price">3.50 DT</div>
+                <div class="quantity-control">
+                    <!-- Bouton - -->
+                    <button class="quantity-btn minus-btn">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <!-- Quantité -->
+                    <span class="quantity">1</span>
+                    <!-- Bouton + -->
+                    <button class="quantity-btn plus-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="item-actions">
+                    <!-- Bouton Coeur (Like) -->
+                    <button class="like-btn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <!-- Bouton Supprimer -->
+                    <button class="delete-btn">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Article 2 -->
+            <div class="item">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Burger">
+                </div>
+                <div class="item-name">Burger Deluxe</div>
+                <div class="item-price">12.99 DT</div>
+                <div class="quantity-control">
+                    <button class="quantity-btn minus-btn">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <span class="quantity">1</span>
+                    <button class="quantity-btn plus-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="item-actions">
+                    <button class="like-btn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="delete-btn">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Article 3 -->
+            <div class="item">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Pizza">
+                </div>
+                <div class="item-name">Pizza Margherita</div>
+                <div class="item-price">18.75 DT</div>
+                <div class="quantity-control">
+                    <button class="quantity-btn minus-btn">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <span class="quantity">1</span>
+                    <button class="quantity-btn plus-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="item-actions">
+                    <button class="like-btn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="delete-btn">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Article 4 -->
+            <div class="item">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1490818387583-1baba5e638af?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Salade">
+                </div>
+                <div class="item-name">Salade César</div>
+                <div class="item-price">9.25 DT</div>
+                <div class="quantity-control">
+                    <button class="quantity-btn minus-btn">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <span class="quantity">1</span>
+                    <button class="quantity-btn plus-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="item-actions">
+                    <button class="like-btn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="delete-btn">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bouton Ajouter Article -->
+        <button class="add-item-btn" id="addItemBtn">
+            <i class="fas fa-plus-circle"></i> Ajouter un article
+        </button>
+        
+        <!-- Section Total -->
+        <div class="total-section">
+            <h2><i class="fas fa-receipt"></i> TOTAL À PAYER</h2>
+            <div id="totalPrice">44.49 DT</div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ============================================
+        // FONCTIONS UTILITAIRES
+        // ============================================
+        
+        // Fonction pour calculer le prix total
+        function calculateTotal() {
+            const items = document.querySelectorAll('.item');
+            const totalPriceElement = document.getElementById('totalPrice');
+            let total = 0;
+            
+            items.forEach(item => {
+                const priceText = item.querySelector('.item-price').textContent;
+                const price = parseFloat(priceText.replace(' DT', ''));
+                const quantityElement = item.querySelector('.quantity');
+                const quantity = parseInt(quantityElement.textContent);
+                total += price * quantity;
+            });
+            
+            totalPriceElement.textContent = total.toFixed(2) + ' DT';
+            return total;
+        }
+        
+        // Fonction pour attacher les événements à un nouvel article
+        function attachEventsToItem(itemElement) {
+            // Bouton "J'aime"
+            const likeBtn = itemElement.querySelector('.like-btn');
+            likeBtn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const icon = this.querySelector('i');
+                if (this.classList.contains('active')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                }
+            });
+            
+            // Bouton Supprimer
+            const deleteBtn = itemElement.querySelector('.delete-btn');
+            deleteBtn.addEventListener('click', function() {
+                const item = this.closest('.item');
+                item.style.transition = 'all 0.3s ease';
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(-100px)';
+                
+                setTimeout(() => {
+                    item.remove();
+                    calculateTotal();
+                }, 300);
+            });
+            
+            // Bouton +
+            const plusBtn = itemElement.querySelector('.plus-btn');
+            plusBtn.addEventListener('click', function() {
+                const quantityElement = itemElement.querySelector('.quantity');
+                let quantity = parseInt(quantityElement.textContent);
+                quantity++;
+                quantityElement.textContent = quantity;
+                
+                quantityElement.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    quantityElement.style.transform = 'scale(1)';
+                }, 200);
+                
+                calculateTotal();
+            });
+            
+            // Bouton -
+            const minusBtn = itemElement.querySelector('.minus-btn');
+            minusBtn.addEventListener('click', function() {
+                const quantityElement = itemElement.querySelector('.quantity');
+                let quantity = parseInt(quantityElement.textContent);
+                
+                if (quantity > 1) {
+                    quantity--;
+                    quantityElement.textContent = quantity;
+                    
+                    quantityElement.style.transform = 'scale(0.8)';
+                    setTimeout(() => {
+                        quantityElement.style.transform = 'scale(1)';
+                    }, 200);
+                    
+                    calculateTotal();
+                }
+            });
+        }
+        
+        // Fonction pour ajouter un nouvel article
+        function addNewItem() {
+            // Liste des articles disponibles (pour démo)
+            const products = [
+                {
+                    name: "Lait",
+                    price: 2.99,
+                    image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                },
+                {
+                    name: "Pain",
+                    price: 1.50,
+                    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                },
+                {
+                    name: "Œufs",
+                    price: 5.75,
+                    image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                },
+                {
+                    name: "Fromage",
+                    price: 8.25,
+                    image: "https://images.unsplash.com/photo-1552767059-ce182ead6c1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                }
+            ];
+            
+            // Choisir un produit aléatoire
+            const randomProduct = products[Math.floor(Math.random() * products.length)];
+            
+            // Créer le HTML du nouvel article
+            const newItemHTML = `
+                <div class="item">
+                    <div class="item-image">
+                        <img src="${randomProduct.image}" alt="${randomProduct.name}">
+                    </div>
+                    <div class="item-name">${randomProduct.name}</div>
+                    <div class="item-price">${randomProduct.price.toFixed(2)} DT</div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn minus-btn">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span class="quantity">1</span>
+                        <button class="quantity-btn plus-btn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="item-actions">
+                        <button class="like-btn">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="delete-btn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Créer un élément DOM à partir du HTML
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = newItemHTML;
+            const newItem = tempDiv.firstElementChild;
+            
+            // Ajouter l'article à la liste avec animation
+            const itemsList = document.getElementById('itemsList');
+            newItem.style.opacity = '0';
+            newItem.style.transform = 'translateY(20px)';
+            itemsList.appendChild(newItem);
+            
+            // Animation d'apparition
+            setTimeout(() => {
+                newItem.style.transition = 'all 0.5s ease';
+                newItem.style.opacity = '1';
+                newItem.style.transform = 'translateY(0)';
+            }, 10);
+            
+            // Attacher les événements au nouvel article
+            attachEventsToItem(newItem);
+            
+            // Recalculer le total
+            calculateTotal();
+            
+            // Message de confirmation
+            alert(`"${randomProduct.name}" ajouté au panier pour ${randomProduct.price.toFixed(2)} DT !`);
+        }
+        
+        // ============================================
+        // INITIALISATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Attacher les événements aux articles existants
+            const existingItems = document.querySelectorAll('.item');
+            existingItems.forEach(item => {
+                attachEventsToItem(item);
+            });
+            
+            // Initialiser le total
+            calculateTotal();
+            
+            // Gérer le bouton "Ajouter un article"
+            const addItemBtn = document.getElementById('addItemBtn');
+            addItemBtn.addEventListener('click', addNewItem);
+            
+            // BONUS : Touche "A" pour ajouter un article (accessibilité)
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'a' || event.key === 'A') {
+                    addNewItem();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
